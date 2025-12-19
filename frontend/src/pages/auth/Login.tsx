@@ -1,16 +1,13 @@
-// frontend/src/pages/auth/Login.tsx
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import { loginSchema } from "../../validation/authSchemas";
 import type { LoginFormData } from "../../validation/authSchemas";
 import { loginUser } from "../../api/authApi";
-
-//  SOCKET
 import { connectSocket } from "../../socket";
 
 import "./Login.css";
@@ -30,19 +27,19 @@ const Login = () => {
     try {
       const response = await loginUser(data);
 
-      //  1. Store JWT token
       localStorage.setItem("token", response.token);
-
-      //  2. Store user info
       localStorage.setItem("user", JSON.stringify(response.user));
 
-      //  3. CONNECT SOCKET (IMPORTANT)
+      // 🔌 Connect socket after login
       connectSocket(response.user.id);
 
-      //  4. Redirect to dashboard
       navigate("/dashboard");
-    } catch (error: any) {
-      alert(error.response?.data?.message || "Login failed");
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        alert(error.response?.data?.message || "Login failed");
+      } else {
+        alert("Unexpected error occurred");
+      }
     }
   };
 
@@ -51,10 +48,14 @@ const Login = () => {
       <div className="auth-card">
         <h1 className="auth-title">Login</h1>
 
+        <p className="auth-hint">
+          ⚠️ Only <strong>@example.com</strong> emails are allowed
+        </p>
+
         <form onSubmit={handleSubmit(onSubmit)}>
           <Input
             label="Email"
-            placeholder="Enter your email"
+            placeholder="user@example.com"
             required
             error={errors.email?.message}
             {...register("email")}

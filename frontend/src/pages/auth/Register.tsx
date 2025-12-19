@@ -1,8 +1,7 @@
-//Register.tsx
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
@@ -27,8 +26,12 @@ const Register = () => {
     try {
       await registerUser(data);
       navigate("/login");
-    } catch (error: any) {
-      alert(error.response?.data?.message || "Registration failed");
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        alert(error.response?.data?.message || "Registration failed");
+      } else {
+        alert("Unexpected error occurred");
+      }
     }
   };
 
@@ -36,6 +39,10 @@ const Register = () => {
     <div className="auth-container">
       <div className="auth-card">
         <h1 className="auth-title">Register</h1>
+
+        <p className="auth-hint">
+          ⚠️ Only <strong>@example.com</strong> emails are allowed
+        </p>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Input
@@ -48,7 +55,7 @@ const Register = () => {
 
           <Input
             label="Email"
-            placeholder="Enter your email"
+            placeholder="user@example.com"
             required
             error={errors.email?.message}
             {...register("email")}
