@@ -1,0 +1,49 @@
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* =========================
+   FILTERS
+========================= */
+
+.filters {
+  background-color: #f3f4f6;
+  padding: 1rem;
+  border-radius: 10px;
+}
+
+.filters h3 {
+  margin-bottom: 0.75rem;
+  font-size: 16px;
+}
+
+.filters label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 14px;
+}
+
+.filters select {
+  width: 100%;
+  padding: 6px;
+  margin-top: 4px;
+  border-radius: 6px;
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    order: 2; 
+  }
+}

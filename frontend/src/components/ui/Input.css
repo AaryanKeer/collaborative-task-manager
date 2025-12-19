@@ -1,0 +1,59 @@
+.input-wrapper {
+  width: 100%;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #111827;
+}
+
+.required {
+  color: #dc2626;
+  margin-left: 4px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.input-field:disabled {
+  background-color: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.input-error {
+  border-color: #dc2626;
+}
+
+.error-text {
+  font-size: 0.8rem;
+  margin-top: 4px;
+  color: #dc2626;
+}
+
+/* Desktop improvements */
+@media (min-width: 768px) {
+  .input-wrapper {
+    margin-bottom: 20px;
+  }
+
+  .input-field {
+    font-size: 1.05rem;
+  }
+}

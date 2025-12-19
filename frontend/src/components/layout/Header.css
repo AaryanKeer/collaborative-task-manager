@@ -1,0 +1,70 @@
+/* =========================
+   HEADER
+========================= */
+
+.header {
+  height: 60px;
+  background-color: #1e293b;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* =========================
+   HEADER ACTIONS
+========================= */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-btn {
+  padding: 6px 12px;
+  background-color: #334155;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.profile-btn:hover {
+  background-color: #475569;
+}
+
+.logout-btn {
+  padding: 6px 12px;
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background-color: #dc2626;
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+  .logo {
+    font-size: 16px;
+  }
+
+  .profile-btn,
+  .logout-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
