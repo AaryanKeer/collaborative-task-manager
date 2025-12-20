@@ -1,15 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-/**
- * Extend Express Request safely
- * This preserves body, params, headers, cookies, etc.
- */
-export type AuthRequest = Request & {
+export interface AuthRequest extends Request {
   user?: {
     userId: string;
   };
-};
+}
 
 export const authenticate = (
   req: AuthRequest,
