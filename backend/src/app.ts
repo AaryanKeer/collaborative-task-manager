@@ -6,12 +6,13 @@ import userRoutes from "./routes/user.routes";
 
 const app = express();
 
-app.use(
-  cors({
-    origin: "http://localhost:5173", // frontend URL
-    credentials: true,
-  })
-);
+//no needed for deployment but use when needed to run in dev phase
+// app.use(
+//   cors({
+//     origin: "http://localhost:5173", // frontend URL
+//     credentials: true,
+//   })
+// );
 
 app.use(express.json());
 
