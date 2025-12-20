@@ -1,18 +1,24 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-export interface AuthRequest extends Request {
+/**
+ * Extend Express Request safely
+ * This preserves body, params, headers, cookies, etc.
+ */
+export type AuthRequest = Request & {
   user?: {
     userId: string;
   };
-}
+};
 
 export const authenticate = (
   req: AuthRequest,
   res: Response,
   next: NextFunction
 ) => {
-  const token = req.cookies?.token || req.headers.authorization?.split(" ")[1];
+  const token =
+    req.cookies?.token ||
+    req.headers.authorization?.split(" ")[1];
 
   if (!token) {
     return res.status(401).json({ message: "Unauthorized" });
@@ -26,7 +32,7 @@ export const authenticate = (
 
     req.user = { userId: decoded.userId };
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({ message: "Invalid token" });
   }
 };
