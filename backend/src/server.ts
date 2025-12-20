@@ -1,6 +1,5 @@
 // backend/src/server.ts
 import http from "http";
-import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -14,25 +13,29 @@ dotenv.config();
 const PORT = process.env.PORT || 10000;
 
 /* ======================
-   CORS CONFIG (FIX)
+   ALLOWED ORIGINS
 ====================== */
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://collaborative-task-manager-git-main-aaryans-projects-b5acd291.vercel.app",
+  "https://collaborative-task-manager-ebon.vercel.app",
 ];
+
+/* ======================
+   GLOBAL CORS (ONLY HERE)
+====================== */
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // allow server-to-server / Postman
+      // allow server-to-server & curl
       if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("CORS not allowed"));
+        return callback(null, true);
       }
+
+      return callback(new Error("CORS not allowed"));
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -40,16 +43,10 @@ app.use(
   })
 );
 
-//  VERY IMPORTANT — allow preflight
+//  REQUIRED FOR PREFLIGHT (Node 22 FIX)
 app.options(/.*/, cors());
 
-
-/* ======================
-   OTHER MIDDLEWARES
-====================== */
-
 app.use(cookieParser());
-app.use(express.json());
 
 /* ======================
    SOCKET.IO
@@ -68,7 +65,9 @@ io.on("connection", (socket) => {
   const userId = socket.handshake.auth?.userId;
   console.log(" Socket connected:", socket.id);
 
-  if (userId) socket.join(userId);
+  if (userId) {
+    socket.join(userId);
+  }
 
   socket.on("disconnect", () => {
     console.log(" Socket disconnected:", socket.id);
