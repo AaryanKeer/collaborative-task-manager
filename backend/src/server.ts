@@ -1,5 +1,4 @@
 import http from "http";
-import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -13,7 +12,7 @@ dotenv.config();
 const PORT = process.env.PORT || 10000;
 
 /* ======================
-   ALLOWED ORIGINS
+   CORS CONFIG (FIXED)
 ====================== */
 
 const allowedOrigins = [
@@ -21,40 +20,28 @@ const allowedOrigins = [
   "https://collaborative-task-manager-ebon.vercel.app",
 ];
 
-// ✅ ALLOW ALL VERCEL PREVIEW DOMAINS
-const isAllowedOrigin = (origin: string | undefined) => {
-  if (!origin) return true;
-
-  if (allowedOrigins.includes(origin)) return true;
-
-  // ✅ allow *.vercel.app
-  if (origin.endsWith(".vercel.app")) return true;
-
-  return false;
-};
-
-/* ======================
-   GLOBAL CORS (ONLY PLACE)
-====================== */
-
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (isAllowedOrigin(origin)) {
-        callback(null, true);
-      } else {
-        callback(null, false); // ❗ DO NOT THROW ERROR
+      // allow server-to-server / curl / render health checks
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
       }
+
+      return callback(null, false);
     },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
-//  DO NOT ADD app.options("*")
-//  DO NOT ADD app.options(/.*/)
+// ✅ THIS LINE IS CRITICAL (preflight fix)
+app.options("*", cors());
 
 app.use(cookieParser());
-app.use(express.json());
 
 /* ======================
    SOCKET.IO
@@ -78,7 +65,7 @@ io.on("connection", (socket) => {
   }
 
   socket.on("disconnect", () => {
-    console.log(" Socket disconnected:", socket.id);
+    console.log("❌ Socket disconnected:", socket.id);
   });
 });
 
@@ -89,5 +76,5 @@ io.on("connection", (socket) => {
 server.listen(PORT, async () => {
   await prisma.$connect();
   console.log("Database connected");
-  console.log(` Server running on port ${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
 });
