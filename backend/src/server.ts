@@ -21,6 +21,18 @@ const allowedOrigins = [
   "https://collaborative-task-manager-ebon.vercel.app",
 ];
 
+// ✅ ALLOW ALL VERCEL PREVIEW DOMAINS
+const isAllowedOrigin = (origin: string | undefined) => {
+  if (!origin) return true;
+
+  if (allowedOrigins.includes(origin)) return true;
+
+  // ✅ allow *.vercel.app
+  if (origin.endsWith(".vercel.app")) return true;
+
+  return false;
+};
+
 /* ======================
    GLOBAL CORS (ONLY PLACE)
 ====================== */
@@ -28,13 +40,11 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
+      if (isAllowedOrigin(origin)) {
+        callback(null, true);
+      } else {
+        callback(null, false); // ❗ DO NOT THROW ERROR
       }
-
-      return callback(new Error("CORS not allowed"));
     },
     credentials: true,
   })
