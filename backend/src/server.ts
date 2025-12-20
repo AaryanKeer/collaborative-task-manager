@@ -41,7 +41,8 @@ app.use(
 );
 
 //  VERY IMPORTANT — allow preflight
-app.options("*", cors());
+app.options(/.*/, cors());
+
 
 /* ======================
    OTHER MIDDLEWARES
