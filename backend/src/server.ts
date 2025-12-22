@@ -38,7 +38,7 @@ app.use(
   })
 );
 
-// //  THIS LINE IS CRITICAL (preflight fix)
+
 // app.options("*", cors());
 
 app.use(cookieParser());
@@ -65,7 +65,7 @@ io.on("connection", (socket) => {
   }
 
   socket.on("disconnect", () => {
-    console.log("❌ Socket disconnected:", socket.id);
+    console.log(" Socket disconnected:", socket.id);
   });
 });
 
@@ -76,5 +76,5 @@ io.on("connection", (socket) => {
 server.listen(PORT, async () => {
   await prisma.$connect();
   console.log("Database connected");
-  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(` Server running on port ${PORT}`);
 });
