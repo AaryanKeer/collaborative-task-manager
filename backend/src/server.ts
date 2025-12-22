@@ -1,4 +1,5 @@
 import http from "http";
+import express  from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -12,7 +13,7 @@ dotenv.config();
 const PORT = process.env.PORT || 10000;
 
 /* ======================
-   CORS CONFIG (FIXED)
+   ALLOWED ORIGINS
 ====================== */
 
 const allowedOrigins = [
@@ -20,28 +21,32 @@ const allowedOrigins = [
   "https://collaborative-task-manager-ebon.vercel.app",
 ];
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // allow server-to-server / curl / render health checks
-      if (!origin) return callback(null, true);
+/* ======================
+   CORS MIDDLEWARE
+====================== */
 
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    // allow server-to-server / curl
+    if (!origin) return callback(null, true);
 
-      return callback(null, false);
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
 
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
 
-// app.options("*", cors());
-
+app.use(cors(corsOptions));
 app.use(cookieParser());
+app.use(express.json());
+
+//  THIS IS THE KEY FIX
+app.options("*", cors(corsOptions));
 
 /* ======================
    SOCKET.IO
@@ -58,7 +63,7 @@ export const io = new Server(server, {
 
 io.on("connection", (socket) => {
   const userId = socket.handshake.auth?.userId;
-  console.log("🔌 Socket connected:", socket.id);
+  console.log(" Socket connected:", socket.id);
 
   if (userId) {
     socket.join(userId);
