@@ -38,8 +38,8 @@ app.use(
   })
 );
 
-// ✅ THIS LINE IS CRITICAL (preflight fix)
-app.options("*", cors());
+// //  THIS LINE IS CRITICAL (preflight fix)
+// app.options("*", cors());
 
 app.use(cookieParser());
 

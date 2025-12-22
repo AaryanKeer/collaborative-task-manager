@@ -8,7 +8,9 @@ const Header = () => {
   const handleLogout = async () => {
     try {
       await logoutUser();
-    } catch {}
+    } catch(error){
+      console.log("logot failed", error);
+    }
     navigate("/login");
   };
 
