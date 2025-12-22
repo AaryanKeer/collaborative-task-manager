@@ -1,4 +1,5 @@
 import http from "http";
+import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -12,12 +13,13 @@ dotenv.config();
 const PORT = process.env.PORT || 10000;
 
 /* ======================
-   CORS CONFIG (PROD SAFE)
+   CORS (PRODUCTION SAFE)
 ====================== */
 
 const allowedOrigins = [
   "http://localhost:5173",
   "https://collaborative-task-manager-ebon.vercel.app",
+  "https://collaborative-task-manager-git-main-aaryans-projects-b5acd291.vercel.app",
 ];
 
 app.use(
@@ -27,7 +29,12 @@ app.use(
   })
 );
 
+/* ======================
+   MIDDLEWARES
+====================== */
+
 app.use(cookieParser());
+app.use(express.json());
 
 /* ======================
    SOCKET.IO
@@ -44,14 +51,14 @@ export const io = new Server(server, {
 
 io.on("connection", (socket) => {
   const userId = socket.handshake.auth?.userId;
-  console.log(" Socket connected:", socket.id);
+  console.log("🔌 Socket connected:", socket.id);
 
   if (userId) {
     socket.join(userId);
   }
 
   socket.on("disconnect", () => {
-    console.log(" Socket disconnected:", socket.id);
+    console.log("❌ Socket disconnected:", socket.id);
   });
 });
 
@@ -61,6 +68,6 @@ io.on("connection", (socket) => {
 
 server.listen(PORT, async () => {
   await prisma.$connect();
-  console.log(" Database connected");
-  console.log(` Server running on port ${PORT}`);
+  console.log("✅ Database connected");
+  console.log(`🚀 Server running on port ${PORT}`);
 });
