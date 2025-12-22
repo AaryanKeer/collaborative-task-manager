@@ -44,9 +44,12 @@ export const loginUser = async (
 export const registerUser = async (
   data: RegisterPayload
 ): Promise<{ id: string; name: string; email: string }> => {
-  const response = await api.post("/auth/register", data);
+  const response = await api.post("/auth/register", data, {
+    withCredentials: false, // 🔴 TEMP TEST
+  });
   return response.data;
 };
+
 
 
 /**
@@ -58,7 +61,7 @@ export const logoutUser = async () => {
   localStorage.removeItem("user");
 
   try {
-    await api.post("/auth/logout"); // optional, if your backend has logout endpoint
+    await api.post("/auth/logout"); 
   } catch (err) {
     console.warn("Logout API failed", err);
   }
