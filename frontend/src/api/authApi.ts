@@ -44,11 +44,10 @@ export const loginUser = async (
 export const registerUser = async (
   data: RegisterPayload
 ): Promise<{ id: string; name: string; email: string }> => {
-  const response = await api.post("/auth/register", data, {
-    withCredentials: false, // 🔴 TEMP TEST
-  });
+  const response = await api.post("/auth/register", data);
   return response.data;
 };
+
 
 
 
