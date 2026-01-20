@@ -1,48 +1,31 @@
 import { io, Socket } from "socket.io-client";
 
-const SOCKET_URL = "https://task-manager-backend-jiwx.onrender.com";
+const SOCKET_URL = "http://localhost:5000";
 
-
-//  Single socket instance
 let socket: Socket | null = null;
 
-/**
- * Connect socket AFTER login
- */
 export const connectSocket = (userId: string): Socket => {
   if (socket) return socket;
 
   socket = io(SOCKET_URL, {
     withCredentials: true,
-    auth: {
-      userId,
-    },
+    auth: { userId },
   });
 
   socket.on("connect", () => {
-    console.log(" Socket connected:", socket?.id);
+    console.log("🔌 Socket connected:", socket?.id);
   });
 
   socket.on("disconnect", () => {
-    console.log(" Socket disconnected");
+    console.log("❌ Socket disconnected");
   });
 
   return socket;
 };
 
-/**
- * Get current socket instance
- */
-export const getSocket = (): Socket | null => {
-  return socket;
-};
+export const getSocket = () => socket;
 
-/**
- * Disconnect socket on logout
- */
 export const disconnectSocket = () => {
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-  }
+  socket?.disconnect();
+  socket = null;
 };

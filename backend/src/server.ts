@@ -1,30 +1,28 @@
-import http from "http";
 import express from "express";
-import dotenv from "dotenv";
+import http from "http";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import dotenv from "dotenv";
 import { Server } from "socket.io";
-
-import app from "./app";
 import { prisma } from "./config/prisma";
+
+import authRoutes from "./routes/auth.routes";
+import taskRoutes from "./routes/task.routes";
+import userRoutes from "./routes/user.routes";
 
 dotenv.config();
 
-const PORT = process.env.PORT || 10000;
+console.log("🔥 SERVER.TS LOADED 🔥");
+
+const app = express();
+const PORT = 5000;
 
 /* ======================
-   CORS (PRODUCTION SAFE)
+   CORS (LOCAL ONLY)
 ====================== */
-
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://collaborative-task-manager-ebon.vercel.app",
-  "https://collaborative-task-manager-git-main-aaryans-projects-b5acd291.vercel.app",
-];
-
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: "http://localhost:5173",
     credentials: true,
   })
 );
@@ -32,42 +30,37 @@ app.use(
 /* ======================
    MIDDLEWARES
 ====================== */
-
-app.use(cookieParser());
 app.use(express.json());
+app.use(cookieParser());
+
+/* ======================
+   ROUTES
+====================== */
+app.use("/api/auth", authRoutes);
+app.use("/api/tasks", taskRoutes);
+app.use("/api/users", userRoutes);
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "OK" });
+});
 
 /* ======================
    SOCKET.IO
 ====================== */
-
 const server = http.createServer(app);
 
 export const io = new Server(server, {
   cors: {
-    origin: allowedOrigins,
+    origin: "http://localhost:5173",
     credentials: true,
   },
-});
-
-io.on("connection", (socket) => {
-  const userId = socket.handshake.auth?.userId;
-  console.log("🔌 Socket connected:", socket.id);
-
-  if (userId) {
-    socket.join(userId);
-  }
-
-  socket.on("disconnect", () => {
-    console.log("❌ Socket disconnected:", socket.id);
-  });
 });
 
 /* ======================
    START SERVER
 ====================== */
-
 server.listen(PORT, async () => {
   await prisma.$connect();
-  console.log("✅ Database connected");
+  console.log("Database connected");
   console.log(`🚀 Server running on port ${PORT}`);
 });
